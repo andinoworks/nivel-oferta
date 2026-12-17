@@ -1,4 +1,4 @@
-"""Ofertas relámpago de Mercado Libre → sección dorada de la web.  python relampago.py [--no-push]
+﻿"""Ofertas relámpago de Mercado Libre → sección dorada de la web.  python relampago.py [--no-push]
 1) lee 5 páginas de /ofertas?promotion_type=lightning con la sesión de ml_chrome
 2) elige las 16 mejores (descuento × ventas, ≥500 vendidos, ≥20 % OFF, sin productos médicos)
 3) genera link + código de afiliado en el Generador del hub, baja fotos, escribe relampago.json
@@ -36,7 +36,10 @@ def parse(raw):
             s = v[1].replace(" ", ""); vn = float(s.replace("mil", "").replace(".", "").replace(",", ".")) * (1000 if "mil" in s else 1)
         r = re.search(r"(\d\.\d) \|", t)
         pr = [int(a.replace(".", "")) for a in re.findall(r"\$ ([\d.]+)", t)]
-        off = int(re.search(r"(\d+)% OFF", t)[1])
+        mo = re.search(r"(\d+)% OFF", t)
+        if not mo:
+            continue
+        off = int(mo[1])
         if len(pr) < 2:
             continue
         out.append(dict(titulo=x["t"], url=k, img=x["img"], vendidos=vn, rating=float(r[1]) if r else None,
@@ -97,3 +100,4 @@ if "--no-push" not in sys.argv:
     subprocess.run(g + ["commit", "-qm", "Ofertas relámpago " + time.strftime("%d/%m %H:%M")], cwd=D)
     subprocess.run(["git", "push", "-q"], cwd=D)
     log("publicado")
+
